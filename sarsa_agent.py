@@ -12,7 +12,8 @@ class Agent(MDPAgent):
 
     def __init__(self, n_states: int, n_actions: int, *, alpha: float = 0.02,
                  gamma: float = 0.99, start_epsilon: float = 0.5,
-                 end_epsilon: float = 0.05, decay: str = "quadratic"):
+                 end_epsilon: float = 0.05, decay: str = "quadratic",
+                 share_actions: bool = False, visits_per_decay: int | None = 20):
         if not 0 <= end_epsilon <= start_epsilon <= 1:
             raise ValueError("Expected 0 <= end_epsilon <= start_epsilon <= 1")
         if decay not in ("linear", "quadratic"):
@@ -23,7 +24,13 @@ class Agent(MDPAgent):
         self.start_epsilon = start_epsilon
         self.end_epsilon = end_epsilon
         self.decay = decay
-        self.Q = np.zeros((n_states, n_actions))
+        self.share_actions = share_actions
+        # Shared columns represent resulting positions: flat or invested.
+        self.Q = np.zeros((n_states, 2 if share_actions else n_actions))
+        if visits_per_decay is not None and visits_per_decay <= 0:
+            raise ValueError("visits_per_decay must be positive")
+        self.visits_per_decay = visits_per_decay
+        self._visits = np.zeros(self.Q.shape, dtype=int) if visits_per_decay else None
         self._rng = np.random.default_rng()
         self._episode_index = -1
         self._epsilon = start_epsilon
@@ -44,8 +51,10 @@ class Agent(MDPAgent):
 
     def _choose_action(self, state: int) -> int:
         if not self._is_eval and self._rng.random() < self._epsilon:
-            return int(self._rng.integers(self.n_actions))
-        return int(np.argmax(self.Q[state]))
+            choice = int(self._rng.integers(self.Q.shape[1]))
+        else:
+            choice = int(np.argmax(self.Q[state]))
+        return 2 * choice if self.share_actions else choice
 
     def act(self, state: int) -> int:
         if self._next_action is not None:
@@ -65,5 +74,18 @@ class Agent(MDPAgent):
             # The harness calls act() next. Reuse this action so the update
             # and the actual next step use the same exploration choice.
             self._next_action = self._choose_action(next_state)
-            target += self.gamma * self.Q[next_state, self._next_action]
-        self.Q[state, action] += self.alpha * (target - self.Q[state, action])
+            next_column = self._value_column(next_state, self._next_action)
+            target += self.gamma * self.Q[next_state, next_column]
+        column = self._value_column(state, action)
+        rate = self.alpha
+        if self._visits is not None:
+            visits = self._visits[state, column]
+            rate /= (1 + visits / self.visits_per_decay) ** 0.5
+            self._visits[state, column] += 1
+        self.Q[state, column] += rate * (target - self.Q[state, column])
+
+    def _value_column(self, state: int, action: int) -> int:
+        if not self.share_actions:
+            return action
+        # Hold leaves the current position, encoded in the last state bit.
+        return state % 2 if action == 1 else action // 2

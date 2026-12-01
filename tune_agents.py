@@ -30,7 +30,7 @@ def compare_trading_settings() -> None:
         print(f"Q-learning reference score={baseline['score']:.8f}", flush=True)
         for alpha, start_epsilon, gamma in product((0.1, 0.05, 0.2), (0.5, 0.3), (0.99, 0.95)):
             settings = dict(alpha=alpha, start_epsilon=start_epsilon, gamma=gamma,
-                            end_epsilon=0.05, decay="linear")
+                            end_epsilon=0.05, decay="linear", visits_per_decay=None)
             for name, agent in (("Q-learning", QLearningAgent), ("SARSA", SarsaAgent)):
                 result = eval_harness.run_mdp_eval(agent, settings)
                 print(f"{name} {settings} score={result['score']:.8f} "

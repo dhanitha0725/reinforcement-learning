@@ -1,0 +1,399 @@
+{
+  "confirmation_market_start": 420000,
+  "confirmation_market_count": 200,
+  "confirmation_exploration_seeds": [
+    12345,
+    29,
+    59,
+    137,
+    211
+  ],
+  "results": {
+    "Instructor baseline": {
+      "settings": {},
+      "fresh": {
+        "mean_return": 0.023143685674267427,
+        "mean_max_drawdown": 0.029632922136852296,
+        "score": 0.008327224605841278,
+        "position_changes": 5.8870000000000005,
+        "invested_fraction": 0.1921
+      },
+      "official": {
+        "phase": "mdp",
+        "mean_return": 0.04420605489025735,
+        "mean_max_drawdown": 0.032643765916911295,
+        "score": 0.0278841719318017,
+        "position_changes": 4.7,
+        "invested_fraction": 0.25566666666666665
+      },
+      "fresh_by_exploration_seed": [
+        {
+          "phase": "mdp",
+          "mean_return": 0.030158712514976704,
+          "mean_max_drawdown": 0.03380132239626939,
+          "score": 0.01325805131684201,
+          "position_changes": 4.955,
+          "invested_fraction": 0.24016666666666667
+        },
+        {
+          "phase": "mdp",
+          "mean_return": 0.02331966495898408,
+          "mean_max_drawdown": 0.03203397914302289,
+          "score": 0.007302675387472635,
+          "position_changes": 6.075,
+          "invested_fraction": 0.2045
+        },
+        {
+          "phase": "mdp",
+          "mean_return": 0.019588442406660463,
+          "mean_max_drawdown": 0.025319788310588093,
+          "score": 0.006928548251366417,
+          "position_changes": 6.35,
+          "invested_fraction": 0.15758333333333333
+        },
+        {
+          "phase": "mdp",
+          "mean_return": 0.01944589562470135,
+          "mean_max_drawdown": 0.025385053296506293,
+          "score": 0.0067533689764482045,
+          "position_changes": 6.35,
+          "invested_fraction": 0.15808333333333333
+        },
+        {
+          "phase": "mdp",
+          "mean_return": 0.023205712866014538,
+          "mean_max_drawdown": 0.031624467537874824,
+          "score": 0.0073934790970771255,
+          "position_changes": 5.705,
+          "invested_fraction": 0.20016666666666666
+        }
+      ]
+    },
+    "Current Q-learning": {
+      "settings": {
+        "alpha": 0.02,
+        "gamma": 0.99,
+        "start_epsilon": 0.5,
+        "end_epsilon": 0.1,
+        "decay": "linear",
+        "share_actions": false
+      },
+      "fresh": {
+        "mean_return": 0.04169113373367899,
+        "mean_max_drawdown": 0.04799870661408585,
+        "score": 0.017691780426636064,
+        "position_changes": 6.052,
+        "invested_fraction": 0.3584166666666667
+      },
+      "official": {
+        "phase": "mdp",
+        "mean_return": 0.04980429708275741,
+        "mean_max_drawdown": 0.03278849894165341,
+        "score": 0.033410047611930706,
+        "position_changes": 4.1,
+        "invested_fraction": 0.27566666666666667
+      },
+      "fresh_by_exploration_seed": [
+        {
+          "phase": "mdp",
+          "mean_return": 0.033778298033817475,
+          "mean_max_drawdown": 0.035134670175303216,
+          "score": 0.016210962946165867,
+          "position_changes": 4.345,
+          "invested_fraction": 0.2624166666666667
+        },
+        {
+          "phase": "mdp",
+          "mean_return": 0.04561968211633197,
+          "mean_max_drawdown": 0.053650694322908074,
+          "score": 0.01879433495487793,
+          "position_changes": 6.505,
+          "invested_fraction": 0.40275
+        },
+        {
+          "phase": "mdp",
+          "mean_return": 0.045927393696243116,
+          "mean_max_drawdown": 0.054305334727170876,
+          "score": 0.018774726332657678,
+          "position_changes": 5.415,
+          "invested_fraction": 0.41275000000000006
+        },
+        {
+          "phase": "mdp",
+          "mean_return": 0.042547979974124066,
+          "mean_max_drawdown": 0.04673465459351174,
+          "score": 0.019180652677368196,
+          "position_changes": 7.165,
+          "invested_fraction": 0.3509999999999999
+        },
+        {
+          "phase": "mdp",
+          "mean_return": 0.04058231484787833,
+          "mean_max_drawdown": 0.05016817925153536,
+          "score": 0.01549822522211065,
+          "position_changes": 6.83,
+          "invested_fraction": 0.36316666666666664
+        }
+      ]
+    },
+    "Challenger Q-learning": {
+      "settings": {
+        "alpha": 0.0036976831755315075,
+        "gamma": 0.9911324579504582,
+        "start_epsilon": 0.1669351403093529,
+        "end_epsilon": 0.12191934454891891,
+        "decay": "quadratic",
+        "share_actions": true
+      },
+      "fresh": {
+        "mean_return": 0.03944031673248839,
+        "mean_max_drawdown": 0.046051246249414715,
+        "score": 0.016414693607781035,
+        "position_changes": 4.272,
+        "invested_fraction": 0.3448333333333333
+      },
+      "official": {
+        "phase": "mdp",
+        "mean_return": 0.06170180154476053,
+        "mean_max_drawdown": 0.037668318048029656,
+        "score": 0.0428676425207457,
+        "position_changes": 3.32,
+        "invested_fraction": 0.3393333333333333
+      },
+      "fresh_by_exploration_seed": [
+        {
+          "phase": "mdp",
+          "mean_return": 0.04007007459125452,
+          "mean_max_drawdown": 0.042257393671784556,
+          "score": 0.018941377755362244,
+          "position_changes": 3.675,
+          "invested_fraction": 0.3244166666666667
+        },
+        {
+          "phase": "mdp",
+          "mean_return": 0.04192109840413952,
+          "mean_max_drawdown": 0.0494047862004819,
+          "score": 0.017218705303898567,
+          "position_changes": 5.795,
+          "invested_fraction": 0.37475
+        },
+        {
+          "phase": "mdp",
+          "mean_return": 0.03826023068454708,
+          "mean_max_drawdown": 0.04255971464416485,
+          "score": 0.016980373362464652,
+          "position_changes": 4.175,
+          "invested_fraction": 0.3194166666666667
+        },
+        {
+          "phase": "mdp",
+          "mean_return": 0.040113266601899074,
+          "mean_max_drawdown": 0.05096923803885698,
+          "score": 0.014628647582470584,
+          "position_changes": 3.625,
+          "invested_fraction": 0.37516666666666665
+        },
+        {
+          "phase": "mdp",
+          "mean_return": 0.03683691338060177,
+          "mean_max_drawdown": 0.04506509869178528,
+          "score": 0.014304364034709131,
+          "position_changes": 4.09,
+          "invested_fraction": 0.3304166666666667
+        }
+      ]
+    },
+    "Current SARSA": {
+      "settings": {
+        "alpha": 0.02,
+        "gamma": 0.99,
+        "start_epsilon": 0.5,
+        "end_epsilon": 0.05,
+        "decay": "quadratic",
+        "share_actions": false
+      },
+      "fresh": {
+        "mean_return": 0.04257171467878831,
+        "mean_max_drawdown": 0.05357853892542579,
+        "score": 0.015782445216075414,
+        "position_changes": 5.577,
+        "invested_fraction": 0.39931666666666665
+      },
+      "official": {
+        "phase": "mdp",
+        "mean_return": 0.054329037130440815,
+        "mean_max_drawdown": 0.036141034588693215,
+        "score": 0.03625851983609421,
+        "position_changes": 3.94,
+        "invested_fraction": 0.30000000000000004
+      },
+      "fresh_by_exploration_seed": [
+        {
+          "phase": "mdp",
+          "mean_return": 0.03300506389729093,
+          "mean_max_drawdown": 0.039644288805414866,
+          "score": 0.013182919494583497,
+          "position_changes": 4.18,
+          "invested_fraction": 0.2848333333333333
+        },
+        {
+          "phase": "mdp",
+          "mean_return": 0.0452811795482908,
+          "mean_max_drawdown": 0.05996701860840476,
+          "score": 0.015297670244088419,
+          "position_changes": 5.22,
+          "invested_fraction": 0.4446666666666667
+        },
+        {
+          "phase": "mdp",
+          "mean_return": 0.03706612905786791,
+          "mean_max_drawdown": 0.04598661081408366,
+          "score": 0.014072823650826079,
+          "position_changes": 7.535,
+          "invested_fraction": 0.32933333333333337
+        },
+        {
+          "phase": "mdp",
+          "mean_return": 0.04770200812282715,
+          "mean_max_drawdown": 0.05912068605620149,
+          "score": 0.018141665094726405,
+          "position_changes": 5.225,
+          "invested_fraction": 0.45158333333333334
+        },
+        {
+          "phase": "mdp",
+          "mean_return": 0.04980419276766476,
+          "mean_max_drawdown": 0.06317409034302418,
+          "score": 0.018217147596152672,
+          "position_changes": 5.725,
+          "invested_fraction": 0.4861666666666666
+        }
+      ]
+    },
+    "Challenger SARSA": {
+      "settings": {
+        "alpha": 0.014983898890877484,
+        "gamma": 0.9890867217222018,
+        "start_epsilon": 0.529589915121537,
+        "end_epsilon": 0.15013207974323722,
+        "decay": "quadratic",
+        "share_actions": false
+      },
+      "fresh": {
+        "mean_return": 0.043170748079295315,
+        "mean_max_drawdown": 0.055330789219821,
+        "score": 0.015505353469384805,
+        "position_changes": 6.928,
+        "invested_fraction": 0.4114833333333333
+      },
+      "official": {
+        "phase": "mdp",
+        "mean_return": 0.06058673467306324,
+        "mean_max_drawdown": 0.039577598753587344,
+        "score": 0.04079793529626957,
+        "position_changes": 3.7,
+        "invested_fraction": 0.33666666666666667
+      },
+      "fresh_by_exploration_seed": [
+        {
+          "phase": "mdp",
+          "mean_return": 0.03904480085601973,
+          "mean_max_drawdown": 0.04318822018894384,
+          "score": 0.017450690761547812,
+          "position_changes": 4.11,
+          "invested_fraction": 0.3263333333333333
+        },
+        {
+          "phase": "mdp",
+          "mean_return": 0.04552601634815196,
+          "mean_max_drawdown": 0.057567947977048235,
+          "score": 0.016742042359627844,
+          "position_changes": 6.215,
+          "invested_fraction": 0.43066666666666664
+        },
+        {
+          "phase": "mdp",
+          "mean_return": 0.04053056501601543,
+          "mean_max_drawdown": 0.06431540839712876,
+          "score": 0.008372860817451047,
+          "position_changes": 8.5,
+          "invested_fraction": 0.4611666666666666
+        },
+        {
+          "phase": "mdp",
+          "mean_return": 0.045835329490426534,
+          "mean_max_drawdown": 0.05472489874613626,
+          "score": 0.018472880117358405,
+          "position_changes": 5.875,
+          "invested_fraction": 0.4134166666666667
+        },
+        {
+          "phase": "mdp",
+          "mean_return": 0.044917028685862885,
+          "mean_max_drawdown": 0.05685747078984792,
+          "score": 0.016488293290938923,
+          "position_changes": 9.94,
+          "invested_fraction": 0.4258333333333333
+        }
+      ]
+    }
+  },
+  "comparisons": {
+    "Challenger Q-learning minus Current Q-learning": {
+      "mean": -0.0012770868188550285,
+      "market_ci95": [
+        -0.0077616696864403695,
+        0.004961268995945865
+      ],
+      "by_exploration_seed": [
+        0.0027304148091963753,
+        -0.0015756296509793566,
+        -0.001794352970193029,
+        -0.004552005094897611,
+        -0.0011938611874015206
+      ]
+    },
+    "Challenger Q-learning minus Instructor baseline": {
+      "mean": 0.008087469001939756,
+      "market_ci95": [
+        0.0011770666031706697,
+        0.015404625470886823
+      ],
+      "by_exploration_seed": [
+        0.005683326438520236,
+        0.009916029916425933,
+        0.01005182511109823,
+        0.007875278606022381,
+        0.006910884937632005
+      ]
+    },
+    "Challenger SARSA minus Current SARSA": {
+      "mean": -0.0002770917466906041,
+      "market_ci95": [
+        -0.0024412254923063333,
+        0.0018065846140458927
+      ],
+      "by_exploration_seed": [
+        0.004267771266964308,
+        0.0014443721155394354,
+        -0.00569996283337503,
+        0.00033121502263201626,
+        -0.001728854305213752
+      ]
+    },
+    "Challenger SARSA minus Instructor baseline": {
+      "mean": 0.007178128863543527,
+      "market_ci95": [
+        -0.0017943018420426076,
+        0.016310671576419612
+      ],
+      "by_exploration_seed": [
+        0.004192639444705795,
+        0.009439366972155208,
+        0.0014443125660846337,
+        0.011719511140910206,
+        0.009094814193861793
+      ]
+    }
+  }
+}

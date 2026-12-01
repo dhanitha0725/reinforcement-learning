@@ -73,7 +73,7 @@ def tune():
                 # Equal endpoints give a constant schedule for both decay modes.
                 key = values[:-1] if values[2] == values[3] else values
                 if key not in seen:
-                    seen[key] = harness.run_mdp_eval(agent, settings)
+                    seen[key] = harness.run_mdp_eval(agent, dict(settings, visits_per_decay=None))
                 metrics = seen[key]
                 rows.append(dict(algorithm=name, **settings, **metrics))
                 if metrics["score"] > best_score:
@@ -124,6 +124,10 @@ def main():
         candidates[f"Tuned {name}"] = (agent, winners[name])
     candidates["Q-learning at tuned SARSA settings"] = (QLearning, winners["SARSA"])
     candidates["SARSA at tuned Q-learning settings"] = (SARSA, winners["Q-learning"])
+    candidates = {
+        label: (agent, dict(settings, visits_per_decay=None) if agent in AGENTS.values() else settings)
+        for label, (agent, settings) in candidates.items()
+    }
     with patch.multiple(harness, MDP_EVAL_SEED_START=HOLDOUT.start,
                         MDP_N_EVAL_EPISODES=len(HOLDOUT)):
         holdout_results = {name: evaluate(*candidate) for name, candidate in candidates.items()}
