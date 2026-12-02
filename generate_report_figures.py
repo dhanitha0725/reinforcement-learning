@@ -1,6 +1,8 @@
 """Generate the report figures and their underlying local simulation data."""
 
 import csv
+import json
+from argparse import ArgumentParser
 from pathlib import Path
 
 import matplotlib
@@ -136,10 +138,72 @@ def phase_two():
     save(comparison, "phase2_training_vs_heldout")
 
 
+def sarsa_exploration():
+    """Plot the saved comparison without training the agents again."""
+    root = OUT.parent
+    initial = json.loads((root / "rl_followup_results.json").read_text(encoding="utf-8"))
+    repeat = json.loads((root / "rl_followup_sarsa_replication.json").read_text(encoding="utf-8"))
+    control = initial["mdp"]["SARSA"]
+    fixed = control["experiments"]["fixed exploration"]
+    assert fixed["winner"]["variant"]["settings"] == {"start_epsilon": 0.2, "end_epsilon": 0.2}
+    assert fixed["official_budget"]
+    labels = ["Official local\n50 markets", "Fresh test 1\n200 markets", "Fresh test 2\n300 markets"]
+    decay_scores = [control["control_official"]["score"], control["control_fresh"]["score"],
+                    repeat["control"]["score"]]
+    fixed_scores = [fixed["official_seed_metrics"]["score"], fixed["fresh"]["score"],
+                    repeat["fixed"]["score"]]
+    differences = np.asarray(fixed_scores) - decay_scores
+    intervals = [None, fixed["comparison"]["ci95"], repeat["comparison"]["ci95"]]
+    np.testing.assert_allclose(differences[1:],
+                               [fixed["comparison"]["mean"], repeat["comparison"]["mean"]])
+    with (OUT / "sarsa_exploration_comparison.csv").open("w", newline="", encoding="utf-8") as file:
+        writer = csv.writer(file)
+        writer.writerow(["market_set", "decaying_score", "fixed_20_score", "difference",
+                         "market_ci95_lower", "market_ci95_upper"])
+        for name, decay, constant, difference, interval in zip(
+            labels, decay_scores, fixed_scores, differences, intervals
+        ):
+            writer.writerow([name.replace("\n", " "), decay, constant, difference,
+                             *(interval if interval is not None else ("", ""))])
+
+    fig, (scores, gains) = plt.subplots(1, 2, figsize=(11, 4.7),
+                                      width_ratios=[1.35, 1], layout="constrained")
+    fig.suptitle("Phase 2 | Fixed versus decaying exploration in SARSA", fontsize=16)
+    positions = np.arange(len(labels))
+    width = 0.34
+    for offset, values, color, label in [
+        (-width / 2, decay_scores, COLORS[2], "Quadratic decay: 50% to 5%"),
+        (width / 2, fixed_scores, COLORS[0], "Fixed: 20%"),
+    ]:
+        bars = scores.bar(positions + offset, values, width, color=color, label=label)
+        scores.bar_label(bars, fmt="%.4f", padding=3, fontsize=9)
+    scores.set(ylim=(0, 0.060), ylabel="Mean Phase 2 score", title="Scores on each market set")
+    scores.set_xticks(positions, labels, fontsize=9)
+    scores.legend(loc="upper right", fontsize=8)
+    gains.axvline(0, color=COLORS[2], ls="--", lw=1, zorder=1)
+    gains.scatter(differences[0], 0, marker="D", color=COLORS[0], zorder=3)
+    for index, (lower, upper) in enumerate(intervals[1:], start=1):
+        gain = differences[index]
+        gains.errorbar(gain, index, xerr=[[gain - lower], [upper - gain]],
+                       fmt="o", color=COLORS[0], capsize=4, zorder=3)
+    gains.set(yticks=positions, yticklabels=labels, ylim=(2.65, -0.65),
+              title="Score gain from fixed exploration",
+              xlabel="Fixed minus decay (95% market intervals on fresh tests)")
+    gains.tick_params(axis="y", labelsize=9)
+    save(fig, "phase2_sarsa_exploration")
+
+
 if __name__ == "__main__":
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("--followup-only", action="store_true",
+                        help="Plot the saved SARSA comparison only")
+    args = parser.parse_args()
     OUT.mkdir(exist_ok=True)
     plt.rcParams.update({"axes.spines.top": False, "axes.spines.right": False,
                          "axes.grid": True, "grid.alpha": 0.18, "axes.axisbelow": True})
-    phase_one()
-    phase_two()
-    print(f"Generated three figures and two CSV files in {OUT}. Official-score parity checks passed.")
+    if not args.followup_only:
+        phase_one()
+        phase_two()
+        print("Generated the original figures. Official-score parity checks passed.")
+    sarsa_exploration()
+    print(f"Generated the SARSA exploration figure and CSV in {OUT}.")

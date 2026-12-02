@@ -82,6 +82,21 @@ SARSA led our Q-learning agent on the official test through both higher return a
 
 The follow-up check on **200 additional markets and five exploration seeds** gives a more cautious result. The final Q-learning and SARSA configurations improved on their previous versions from 0.01669 to 0.01782 and from 0.01783 to 0.01855, respectively. Both 95% market bootstrap intervals for those gains included zero. The additions helped on average in this experiment, but the small gains varied across exploration seeds. The intervals reflect variation across evaluation markets for the tested training runs.
 
+### Figure 4. Fixed versus decaying exploration in SARSA
+
+![SARSA scores for fixed and decaying exploration, with uncertainty intervals for the fresh tests](report_figures/phase2_sarsa_exploration.png)
+
+The left panel compares the committed SARSA schedule (50% to 5% quadratic decay) with fixed 20% exploration during training. Both agents use the 300-episode training budget and act greedily in evaluation. The right panel shows the score difference between the two schedules. Fixed exploration increased the official local score from **0.04413 to 0.04920**. It also raised the mean score from **0.03309 to 0.03688** on 200 fresh markets and from **0.03256 to 0.03374** on another 300 fresh markets. Each fresh comparison averaged five training runs with different exploration seeds. The 95% paired intervals over markets cross zero in both fresh tests. Fixed exploration is the strongest challenger, while the committed decaying schedule remains the main SARSA configuration in this report.
+
+| Other follow-up experiment | What we learned |
+|---|---|
+| Phase 1 exploration decay | Decaying from 5% to 1% had a small, uncertain gain on 300 fresh runs. The official score dropped from 1.31772 to 1.10392. |
+| Phase 2 fixed exploration in Q-learning | Fixed 10% exploration raised the official score from 0.03821 to 0.03927, while the fresh mean fell from 0.03474 to 0.03112. |
+| Phase 2 training length | At 600 episodes, SARSA had a small fresh gain. Q-learning's best longer run fell behind its 300-episode control on fresh markets. This experiment used a different training budget from the official evaluation. |
+| Phase 2 reward shaping | Adding a penalty when maximum drawdown increased reduced both return and drawdown. The lost return outweighed the lower risk penalty for both agents. |
+
+[Follow-up methods and complete results](RL_FOUR_EXPERIMENTS.md)
+
 ## Leaderboard reflection — pending
 
 Local results support selecting the wider-grid epsilon-greedy agent and the visit-decay SARSA agent. The Phase 1 gains coincided with a better response to the changing markets, particularly a shift to cash in the bear-heavy period. In Phase 2, slower updates to frequently visited choices improved official scores. The selected agents spent more time invested in the follow-up experiment, increasing both return and drawdown. **Add actual leaderboard placement and a short reflection after the results become available.** No class rank is available for this draft.
@@ -89,3 +104,5 @@ Local results support selecting the wider-grid epsilon-greedy agent and the visi
 ## Reproduce the figures
 
 Run `python -B generate_report_figures.py` from the assignment folder with NumPy and Matplotlib installed. The script records [Phase 1 weekly rewards](report_figures/phase1_rewards.csv) and [Phase 2 episode metrics](report_figures/phase2_episodes.csv). It checks the final Phase 1 totals and Phase 2 held-out metrics against the official local harness before saving the figures.
+
+Run `python -B generate_report_figures.py --followup-only` to reproduce Figure 4 and its [source table](report_figures/sarsa_exploration_comparison.csv) from the saved experiment results.
