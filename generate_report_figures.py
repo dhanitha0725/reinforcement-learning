@@ -13,9 +13,11 @@ import numpy as np
 
 import eval_harness as h
 from bandit_agent import Agent as Bandit
-from baseline_agents import EpsilonGreedyBanditAgent, QLearningReferenceAgent
+from baseline_agents import EpsilonGreedyBanditAgent, QLearningReferenceAgent, RandomBanditAgent
 from q_learning_agent import Agent as QLearning
 from sarsa_agent import Agent as SARSA
+from thompson_bandit_agent import Agent as Thompson
+from ucb_bandit_agent import Agent as UCB
 
 
 OUT = Path(__file__).resolve().parent / "report_figures"
@@ -32,10 +34,13 @@ def phase_one():
     with (OUT / "phase1_rewards.csv").open("w", newline="", encoding="utf-8") as file:
         writer = csv.writer(file)
         writer.writerow(["agent", "market_seed", "pull", "arm", "reward", "cumulative_reward"])
-        for color, (label, agent_class) in zip(COLORS, [
-            ("Tuned epsilon-greedy", Bandit),
-            ("Baseline epsilon-greedy", EpsilonGreedyBanditAgent),
-        ]):
+        for label, agent_class, color, linestyle in [
+            ("Wider-grid epsilon-greedy", Bandit, COLORS[0], "-"),
+            ("Sliding-window UCB", UCB, "#765293", "-"),
+            ("Discounted Thompson sampling", Thompson, "#287a5f", "-"),
+            ("Baseline epsilon-greedy", EpsilonGreedyBanditAgent, COLORS[1], "--"),
+            ("Random baseline", RandomBanditAgent, COLORS[2], "--"),
+        ]:
             h._pin_agent_randomness()
             histories = []
             for seed in h.BANDIT_EVAL_SEEDS:
@@ -54,7 +59,7 @@ def phase_one():
                 histories.append(history)
             np.testing.assert_allclose(np.asarray(histories)[:, -1],
                                        h.run_bandit_eval(agent_class)["per_seed_rewards"])
-            ax.plot(np.mean(histories, axis=0), color=color, lw=2.3, label=label)
+            ax.plot(np.mean(histories, axis=0), color=color, ls=linestyle, lw=2, label=label)
     for start, end, label in [(0, 80, "Bull-heavy"), (80, 140, "Choppy-heavy"),
                               (140, 200, "Bear-heavy")]:
         if start == 80:
@@ -64,7 +69,7 @@ def phase_one():
     ax.margins(y=0.14)
     ax.set(xlim=(0, 200), xlabel="Weekly choices completed", ylabel="Mean cumulative reward",
            title="Phase 1 | Reward across the five official market seeds")
-    ax.legend(loc="lower right")
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.16), ncol=3, fontsize=9)
     save(fig, "phase1_learning_curve")
 
 
@@ -148,7 +153,7 @@ def sarsa_exploration():
     fixed = control["experiments"]["fixed exploration"]
     assert fixed["winner"]["variant"]["settings"] == {"start_epsilon": 0.2, "end_epsilon": 0.2}
     assert fixed["official_budget"]
-    labels = ["Assignment test\n50 markets", "Fresh test 1\n200 markets", "Fresh test 2\n300 markets"]
+    labels = ["Official simulator test\n50 markets", "Fresh test 1\n200 markets", "Fresh test 2\n300 markets"]
     decay_scores = [control["control_official"]["score"], control["control_fresh"]["score"],
                     repeat["control"]["score"]]
     fixed_scores = [fixed["official_seed_metrics"]["score"], fixed["fresh"]["score"],
