@@ -34,7 +34,7 @@ def phase_one():
         writer.writerow(["agent", "market_seed", "pull", "arm", "reward", "cumulative_reward"])
         for color, (label, agent_class) in zip(COLORS, [
             ("Tuned epsilon-greedy", Bandit),
-            ("Instructor epsilon-greedy", EpsilonGreedyBanditAgent),
+            ("Baseline epsilon-greedy", EpsilonGreedyBanditAgent),
         ]):
             h._pin_agent_randomness()
             histories = []
@@ -94,7 +94,8 @@ def phase_two():
         writer = csv.writer(file)
         writer.writerow(["agent", "split", "episode", "market_seed", "return", "max_drawdown", "score"])
         for index, (label, cls) in enumerate([
-            ("Q-learning", QLearning), ("SARSA", SARSA), ("Instructor baseline", QLearningReferenceAgent)
+            ("Tuned Q-learning", QLearning), ("Tuned SARSA", SARSA),
+            ("Baseline Q-learning", QLearningReferenceAgent),
         ]):
             h._pin_agent_randomness()
             env = h.TradingEnv(episode_length=h.MDP_EPISODE_LENGTH)
@@ -128,7 +129,7 @@ def phase_two():
     save(fig, "phase2_learning_curve")
     for panel, title in zip(panels, ["Mean return", "Mean maximum drawdown", "Mean score"]):
         panel.set_title(title)
-        panel.set_xticks(positions, ["Q-learning", "SARSA", "Baseline"], fontsize=8)
+        panel.set_xticks(positions, ["Tuned\nQ-learning", "Tuned\nSARSA", "Baseline\nQ-learning"], fontsize=8)
         panel.axhline(0, color="#555555", lw=0.8)
     for panel in panels[:2]:
         panel.yaxis.set_major_formatter(PercentFormatter(1))
@@ -147,7 +148,7 @@ def sarsa_exploration():
     fixed = control["experiments"]["fixed exploration"]
     assert fixed["winner"]["variant"]["settings"] == {"start_epsilon": 0.2, "end_epsilon": 0.2}
     assert fixed["official_budget"]
-    labels = ["Official local\n50 markets", "Fresh test 1\n200 markets", "Fresh test 2\n300 markets"]
+    labels = ["Assignment test\n50 markets", "Fresh test 1\n200 markets", "Fresh test 2\n300 markets"]
     decay_scores = [control["control_official"]["score"], control["control_fresh"]["score"],
                     repeat["control"]["score"]]
     fixed_scores = [fixed["official_seed_metrics"]["score"], fixed["fresh"]["score"],

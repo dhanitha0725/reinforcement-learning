@@ -12,7 +12,7 @@ Each run contained 200 weekly choices. The agent could select momentum, mean rev
 
 We compared three approaches:
 
-- **Epsilon-greedy** usually selects the strategy with the highest estimated reward and occasionally picks randomly. Our version tries each strategy once in random order, then uses a constant learning rate so recent rewards influence the estimate more than older ones. The instructor's version uses a running average of all rewards for each strategy and fixed 10% exploration.
+- **Epsilon-greedy** usually selects the strategy with the highest estimated reward and occasionally picks randomly. Our version tries each strategy once in random order, then uses a constant learning rate so recent rewards influence the estimate more than older ones. Baseline epsilon-greedy uses a running average of all rewards for each strategy and fixed 10% exploration.
 - **Sliding-window UCB** adds an exploration bonus for strategies tried less often recently. Its selected version used the last 50 choices and an exploration coefficient of 0.01.
 - **Discounted Gaussian Thompson sampling** draws a plausible reward estimate for each strategy and selects the highest draw. Its selected version discounted past observations by 0.94 per step and used an observation noise setting of 0.01.
 
@@ -38,7 +38,7 @@ The wider-grid configuration had the highest average and reproduced its official
 
 ![Phase 1 cumulative reward learning curve](report_figures/phase1_learning_curve.png)
 
-Each line averages cumulative reward over the same five official seed IDs. The shaded middle section marks the choppy-heavy period between the bull-heavy and bear-heavy periods. At week 80, the tuned agent led 1.109 to 0.945. By week 140, the gap had grown to 1.361 versus 0.707. In the bear-heavy period, the tuned agent selected cash on 261 of 300 choices across the five runs, and its cumulative reward ended at 1.318. The instructor agent ended at 0.207. The bundled random-selection baseline scored 0.33750. This figure shows how the two epsilon-greedy implementations differed across the market periods. Their exploration, initialization, and reward updates all differ, so this comparison cannot isolate which change caused the gain. Also, picking the random strategy can change the simulator's subsequent random draws, so matching seed IDs does not guarantee identical realized price paths between agents.
+Each line averages cumulative reward over the same five official seed IDs. The shaded middle section marks the choppy-heavy period between the bull-heavy and bear-heavy periods. At week 80, the tuned agent led 1.109 to 0.945. By week 140, the gap had grown to 1.361 versus 0.707. In the bear-heavy period, the tuned agent selected cash on 261 of 300 choices across the five runs, and its cumulative reward ended at 1.318. Baseline epsilon-greedy ended at 0.207. The bundled random-selection baseline scored 0.33750. This figure shows how the two epsilon-greedy implementations differed across the market periods. Their exploration, initialization, and reward updates all differ, so this comparison cannot isolate which change caused the gain. Also, picking the random strategy can change the simulator's subsequent random draws, so matching seed IDs does not guarantee identical realized price paths between agents.
 
 ## Phase 2 — Learning from daily decisions
 
@@ -52,7 +52,7 @@ The score is **mean return − 0.5 × mean maximum drawdown**. Return measures t
 
 | Experiment | Result and decision |
 |---|---|
-| **Initial tuning** | Tried learning rates, discount factors, and starting exploration. The first tuned versions scored 0.02159 for Q-learning and 0.02985 for SARSA. The instructor baseline scored 0.02788. |
+| **Initial tuning** | Tried learning rates, discount factors, and starting exploration. The first tuned versions scored 0.02159 for Q-learning and 0.02985 for SARSA. Baseline Q-learning scored 0.02788. |
 | **162 combinations per algorithm** | Varied learning rate, discount factor, starting and ending exploration, and linear versus quadratic exploration decay. Both winners used an initial learning rate of 0.02, discount of 0.99, and starting exploration of 50%. The official scores rose to 0.03341 and 0.03626. SARSA's 100-seed fresh score was 0.02125, close to the baseline's 0.02076. |
 | **Shared values for equivalent actions** | Hold is equivalent to staying flat when out of the market and staying long when already invested. We tested learning one value per resulting position. With the previous settings, sharing lowered both development averages across four exploration seeds. This version also sampled random actions uniformly over the two positions. |
 | **Random search** | Tried 20 sampled settings per algorithm, each with and without action sharing. The selected challengers improved official scores but lost ground against their respective previous versions on 200 separate markets. We kept the previous versions as the reference. |
@@ -62,7 +62,7 @@ Both final agents use a discount factor of 0.99. Q-learning uses linear explorat
 
 ### Figure 2. Returns during training
 
-![Phase 2 rolling training returns for Q-learning, SARSA, and the instructor baseline](report_figures/phase2_learning_curve.png)
+![Phase 2 rolling training returns for Q-learning, SARSA, and baseline Q-learning](report_figures/phase2_learning_curve.png)
 
 Each point averages returns from the preceding 20 training episodes, including the episode shown. These are returns earned while the agents were exploring and updating their tables. SARSA led through much of the middle of this particular run, and all three curves generally recorded higher returns later, with several reversals. Because the market seed changes each episode, these movements reflect both changes in the agent and the difficulty of the markets in each window. This figure is evidence about the training run. The frozen-policy test below provides a cleaner comparison of the final agents.
 
@@ -74,7 +74,7 @@ We froze each final policy and ran it without exploration or updates on the 300 
 
 | Agent | Score on training replay | Official held-out return | Official held-out max drawdown | Official held-out score |
 |---|---:|---:|---:|---:|
-| Instructor Q-learning | 0.02047 | 4.42% | 3.26% | 0.02788 |
+| Baseline Q-learning | 0.02047 | 4.42% | 3.26% | 0.02788 |
 | Q-learning | 0.01784 | 6.82% | 5.99% | 0.03821 |
 | **SARSA** | **0.02216** | **7.20%** | **5.57%** | **0.04413** |
 
@@ -97,12 +97,19 @@ The left panel compares the committed SARSA schedule (50% to 5% quadratic decay)
 
 [Follow-up methods and complete results](RL_FOUR_EXPERIMENTS.md)
 
-## Leaderboard reflection — pending
+## Leaderboard reflection and conclusion
 
-Local results support selecting the wider-grid epsilon-greedy agent and the visit-decay SARSA agent. The Phase 1 gains coincided with a better response to the changing markets, particularly a shift to cash in the bear-heavy period. In Phase 2, slower updates to frequently visited choices improved official scores. The selected agents spent more time invested in the follow-up experiment, increasing both return and drawdown. **Add actual leaderboard placement and a short reflection after the results become available.** No class rank is available for this draft.
+Local results support selecting the wider-grid epsilon-greedy agent and the visit-decay SARSA agent. The Phase 1 gains coincided with a better response to the changing markets, particularly a shift to cash in the bear-heavy period. In Phase 2, slower updates to frequently visited choices improved official scores. The selected agents spent more time invested in the follow-up experiment, increasing both return and drawdown. All reported scores are from local evaluation. Final class placement is pending.
 
-## Reproduce the figures
+## Appendix — Reproducibility
 
 Run `python -B generate_report_figures.py` from the assignment folder with NumPy and Matplotlib installed. The script records [Phase 1 weekly rewards](report_figures/phase1_rewards.csv) and [Phase 2 episode metrics](report_figures/phase2_episodes.csv). It checks the final Phase 1 totals and Phase 2 held-out metrics against the official local harness before saving the figures.
 
 Run `python -B generate_report_figures.py --followup-only` to reproduce Figure 4 and its [source table](report_figures/sarsa_exploration_comparison.csv) from the saved experiment results.
+
+
+**Official seeds and settings.** Phase 1 used seeds 7, 17, 27, 37, and 47. The final agent used epsilon 0.02 and alpha 0.10. Phase 2 used training seeds 0–299 and held-out seeds 100000–100049. Both final agents used alpha 0.02 initially, gamma 0.99, and a visit decay scale of 20. Q-learning used linear exploration decay from 0.50 to 0.10, and SARSA used quadratic decay from 0.50 to 0.05. The official scorer fixed agent randomness at seed 12345.
+
+**Local evaluation.** Run `python -B test_locally.py bandit_agent.py bandit`, `python -B test_locally.py q_learning_agent.py mdp`, or `python -B test_locally.py sarsa_agent.py mdp` to reproduce the selected agents' official local scores.
+
+**Project source.** RL Trading Arena Project Specification, sections 2–4 and 8. Development and additional test procedures are documented in the experiment notes linked above.
